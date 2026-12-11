@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planer posiłków</title>
+<meta name="description" content="Planer posiłków: wpisz, co masz w kuchni, a ułoży posiłki na 1–7 dni pod Twoje kalorie i białko, także na zapas (meal prep), z listą zakupów.">
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/plan"><img src="icons/icon.svg" alt=""><div><b>Planer posiłków</b><small>z tego, co masz w kuchni</small></div></a>
+    <nav class="nav" id="nav" aria-label="Zakładki"></nav>
+  </div>
+</header>
+<main class="main"><div id="view"></div></main>
+<footer class="foot">Dane zapisują się tylko w tej przeglądarce. Kalorie i makro to szacunek ze składników. <a href="/">Wszystkie narzędzia</a></footer>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="js/skladniki.js"></script>
+<script src="js/przepisy.js"></script>
+<script src="js/przepisy-sniadania.js"></script>
+<script src="js/przepisy-obiady.js"></script>
+<script src="js/przepisy-kolacje.js"></script>
+<script src="js/przepisy-przekaski.js"></script>
+<script src="js/stan.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/logika.js"></script>
+<script src="js/widok.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
