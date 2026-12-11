@@ -1,6 +1,6 @@
 // Better Your Life – praca bez internetu. Plik zbudowany przez narzedzia/zbuduj-online.ps1.
 // Zapytania do GitHuba (synchronizacja danych) zawsze idą do sieci.
-const CACHE = "byl-20261211-123324";
+const CACHE = "byl-20261211-162936";
 const ASSETS = [
   "./",
   "css/style.css",
@@ -15,7 +15,10 @@ const ASSETS = [
   "js/drzewo.js",
   "js/excel.js",
   "js/gotowanie.js",
-  "js/kroki-planu.js",
+  "js/kroki-pelne-1.js",
+  "js/kroki-pelne-2.js",
+  "js/kroki-pelne-3.js",
+  "js/kroki-pelne-4.js",
   "js/lista-telefon.js",
   "js/logika.js",
   "js/przepisy.js",

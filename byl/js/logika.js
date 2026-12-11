@@ -21,7 +21,9 @@ const Food = {
     const all = [...(st.excel ? st.excel.recipes : []), ...(extra ? appRecipes() : []), ...st.customRecipes];
     this._cache = all.map(r => {
       const x = { ...r, ings: Ingredients.parse(r.desc + (r.extraIngredients ? ' + ' + r.extraIngredients : '')), base: baseName(r.name) };
-      if (!x.steps && typeof KROKI_PLANU !== 'undefined' && KROKI_PLANU[r.id]) x.steps = KROKI_PLANU[r.id];
+      const full = fullSteps(r);
+      if (full) x.steps = full;
+      else if (!x.steps && typeof KROKI_PLANU !== 'undefined' && KROKI_PLANU[r.id]) x.steps = KROKI_PLANU[r.id];
       if (!r.kcal) {
         const m = Ingredients.macros(x.ings);
         Object.assign(x, { kcal: m.kcal, p: m.p, c: m.c, f: m.f, autoMacro: true });
@@ -480,8 +482,53 @@ const Expiry = {
 };
 
 function recipeSteps(r) {
+  if (r && Array.isArray(r.steps)) return r.steps.filter(s => !isTip(s));
   const s = r && r.steps ? String(r.steps).trim() : '';
-  return s ? s.split(/(?<=[.!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/).filter(Boolean) : [];
+  if (!s) return [];
+  // własny przepis wpisany w osobnych liniach – jedna linia = jeden krok (bez numeracji „1.”)
+  if (/\n/.test(s)) return s.split(/\n+/).map(x => x.replace(/^\s*(\d+[.)]|[-–•*])\s*/, '').trim()).filter(Boolean);
+  return s.split(/(?<=[.!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/).filter(Boolean);
+}
+
+/* Pełne przepisy (kroki-pelne-*.js): klucz = id posiłku z planu albo nazwa przepisu z aplikacji.
+   Ostatnie pozycje zaczynające się od 💡 to wskazówki (przechowywanie, zamienniki) – pokazujemy je osobno. */
+function fullSteps(r) {
+  if (typeof KROKI_PELNE === 'undefined' || !r || r.src === 'user') return null;
+  if (r.src === 'app') return KROKI_PELNE[r.name] || null;
+  // posiłki z planu (Excel): numer musi wskazywać ten sam posiłek – po wczytaniu zmienionego Excela kroki mogłyby nie pasować
+  const k = KROKI_PELNE[r.id];
+  if (!k) return null;
+  const nm = typeof KROKI_PELNE_NAZWY !== 'undefined' ? KROKI_PELNE_NAZWY[r.id] : null;
+  return !nm || plain(nm) === plain(r.name) ? k : null;
+}
+const isTip = s => /^💡/.test(s);
+function recipeTips(r) {
+  return r && Array.isArray(r.steps) ? r.steps.filter(isTip).map(s => s.replace(/^💡\s*/, '')) : [];
+}
+
+/* Składniki z listy, których aplikacja nie rozpoznaje (np. „szczypiorek”, „przyprawy”) – żeby lista była pełna */
+function recipeExtras(r) {
+  if (!r) return [];
+  if (r._extras) return r._extras;
+  const segs = [];
+  let depth = 0, cur = '';
+  for (const ch of String(r.desc || '')) {
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    if (ch === '+' && !depth) { segs.push(cur); cur = ''; } else cur += ch;
+  }
+  segs.push(cur);
+  r._extras = segs.map(s => s.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim()).filter(s => s && !Ingredients.parse(s).length);
+  return r._extras;
+}
+
+/* Przyprawy, które przepis zakłada (sól, pieprz) – dopisujemy je pod składnikami */
+function recipeBasics(r) {
+  const t = recipeSteps(r).join(' ');
+  const out = [];
+  if (/(^|[^a-ząćęłńóśźż])(sól|soli|solą)(?![a-ząćęłńóśźż])/i.test(t)) out.push('sól');
+  if (/pieprz/i.test(t)) out.push('pieprz');
+  return out;
 }
 
 function parseMinutes(t) {

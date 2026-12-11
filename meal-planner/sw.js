@@ -1,6 +1,6 @@
 // Offline support: serve the app from the cache, refresh the cache in the background.
 // Bump CACHE when releasing a new version so installed copies update right away.
-const CACHE = "meal-planner-v3";
+const CACHE = "meal-planner-v4";
 const ASSETS = [
   "./",
   "index.html",
@@ -17,7 +17,10 @@ const ASSETS = [
   "js/przepisy-kolacje-2.js",
   "js/przepisy-przekaski-2.js",
   "js/przepisy-plan.js",
-  "js/kroki-planu.js",
+  "js/kroki-pelne-1.js",
+  "js/kroki-pelne-2.js",
+  "js/kroki-pelne-3.js",
+  "js/kroki-pelne-4.js",
   "js/stan.js",
   "js/ui.js",
   "js/logika.js",

@@ -552,6 +552,8 @@ function recipeInfoModal(id, portion) {
   const m = UI.modal('<div id="riBody"></div>', { wide: true, noFocus: true });
   const body = m.el.querySelector('#riBody');
   const steps = recipeSteps(r);
+  const extras = recipeExtras(r);
+  const basics = recipeBasics(r).filter(b => !extras.some(t => plain(t).includes(plain(b))));
   const draw = () => {
     const s = Food.status(r, null, k);
     const lacking = [...s.missing, ...s.short];
@@ -574,10 +576,10 @@ function recipeInfoModal(id, portion) {
       <div class="ri-mac mt"><div><b>${r.autoMacro ? '≈' : ''}${fmt(mac.kcal)}</b><span>kcal</span></div><div><b>${fmt(mac.p)} g</b><span>białko</span></div><div><b>${fmt(mac.c)} g</b><span>węglowodany</span></div><div><b>${fmt(mac.f)} g</b><span>tłuszcz</span></div></div>
       ${r.autoMacro ? '<p class="faint" style="font-size:12.5px;margin:6px 0 0">Kalorie i makro wyliczone ze składników – to szacunek (zwykle ±15%).</p>' : ''}
       <div class="grid g2 mt" style="align-items:start">
-        <div><h4 style="margin:0 0 6px">🧺 Składniki</h4><div class="list">${r.ings.map(ingRow).join('') || `<p class="muted">${esc(r.desc)}</p>`}</div>
+        <div><h4 style="margin:0 0 6px">🧺 Składniki</h4><div class="list">${r.ings.map(ingRow).join('')}${extras.map(t => `<div class="li"><span class="ico">▫️</span><div class="grow"><span>${esc(t)}</span><small>sprawdź, czy masz</small></div></div>`).join('')}</div>${!r.ings.length && !extras.length ? `<p class="muted">${esc(r.desc)}</p>` : ''}${basics.length ? `<p class="faint" style="font-size:12.5px;margin:8px 0 0">Do doprawienia: ${esc(basics.join(' i '))}.</p>` : ''}
           ${lacking.length ? `<button class="btn small mt" data-rishop>🛒 Dodaj brakujące do zakupów (${lacking.length})</button>` : ''}</div>
         <div><div class="row between" style="margin:0 0 6px"><h4 style="margin:0">👨‍🍳 Jak zrobić</h4>${steps.length ? `<button class="btn small diet" data-cook="${esc(r.id)}" data-cpor="${k}">▶ Gotuj krok po kroku</button>` : ''}</div>
-          ${steps.length ? `<ol class="ri-steps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : `<p class="muted" style="font-size:14px">${esc(r.desc)}</p>`}</div>
+          ${steps.length ? `<ol class="ri-steps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>${tipsHtml(r)}` : `<p class="muted" style="font-size:14px">${esc(r.desc)}</p>`}</div>
       </div>
       <div class="row end mt"><button class="btn ghost" data-close>Zamknij</button><button class="btn diet" data-riplan>📅 Do planu dziś</button></div>`;
   };
@@ -634,7 +636,9 @@ function recipeModal() {
       <label class="field"><span>Czas</span><input type="text" id="rnTime" placeholder="np. 10 min"></label></div>
     <label class="field"><span>Składniki z ilościami (oddzielaj znakiem „+”)</span><textarea id="rnDesc" rows="3" placeholder="4 jajka + 2 pomidory + 10g masła + 2 kromki chleba"></textarea></label>
     <div class="chips mb" id="rnIngs"></div>
-    <label class="field"><span>Jak zrobić (opcjonalnie)</span><textarea id="rnSteps" rows="2" placeholder="Roztrzep jajka, podsmaż pomidory na maśle, wlej jajka i mieszaj…"></textarea></label>
+    <label class="field"><span>Jak zrobić (opcjonalnie) – każdy krok w osobnej linii</span><textarea id="rnSteps" rows="4" placeholder="Roztrzep jajka ze szczyptą soli.
+Podsmaż pomidory na maśle 2 min.
+Wlej jajka i mieszaj na małym ogniu, aż się zetną."></textarea></label>
     <p class="faint" style="font-size:12.5px;margin:0 0 6px">Kalorie i makro policzę sam ze składników – wpisz je tylko, jeśli znasz dokładne wartości.</p>
     <div class="grid g4" style="grid-template-columns:repeat(4,minmax(0,1fr))">
       <label class="field"><span>Kcal</span><input type="number" id="rnK" placeholder="auto"></label><label class="field"><span>Białko</span><input type="number" id="rnP" placeholder="auto"></label>

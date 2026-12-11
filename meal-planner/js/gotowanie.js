@@ -3,6 +3,7 @@
 
 /* Czasy w tekście kroku: „10 min”, „8–10 minut”, „30 sekund”, „minutę”, „godzinę”, „pół godziny”.
    Zwraca [{ start, end, sec, label }] – przy zakresie minutnik startuje od dolnej wartości. */
+const cap1 = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 function cookTimes(text) {
   const out = [];
   const t = String(text || '');
@@ -99,11 +100,13 @@ const Cook = {
   ingRows() {
     const r = this.r, k = this.portion;
     if (!r.ings || !r.ings.length) return String(r.desc || '').split('+').map(s => s.trim()).filter(Boolean).map(s => ({ name: s, qty: '', opt: false }));
+    const extras = typeof recipeExtras === 'function' ? recipeExtras(r) : [];
+    const basics = typeof recipeBasics === 'function' ? recipeBasics(r).filter(b => !extras.some(t => plain(t).includes(plain(b)))) : [];
     return r.ings.map(it => ({
       name: Ingredients.name(it.id) + (it.alt.length ? ' / ' + it.alt.map(a => Ingredients.name(a)).join(' / ') : ''),
       qty: it.qty != null ? Ingredients.fmtQty(it.qty * k, it.unit) : '',
       opt: it.optional
-    }));
+    })).concat(extras.map(t => ({ name: t, qty: '', opt: false })), basics.length ? [{ name: cap1(basics.join(' i ')), qty: 'do smaku', opt: false }] : []);
   },
 
   stepHtml(text, si) {
@@ -134,7 +137,7 @@ const Cook = {
       body = `<div class="cook-kicker">Krok ${s} z ${n}</div><p class="cook-step">${this.stepHtml(text, s - 1)}</p>
         ${k !== 1 ? `<p class="cook-note">Ilości w krokach są na 1 porcję – Ty robisz ${esc(porTxt)} (zobacz składniki ←).</p>` : ''}`;
     } else {
-      body = `<div class="cook-kicker">Gotowe</div><h2 class="cook-h">🍽️ Smacznego!</h2><p class="cook-note">Zrobione wszystkie ${n} ${plural(n, 'krok', 'kroki', 'kroków')}.</p>
+      body = `<div class="cook-kicker">Gotowe</div><h2 class="cook-h">🍽️ Smacznego!</h2><p class="cook-note">Zrobione wszystkie ${n} ${plural(n, 'krok', 'kroki', 'kroków')}.</p>${typeof tipsHtml === 'function' ? tipsHtml(r).replace('ri-tips', 'ri-tips cook-tips') : ''}
         <div class="row" style="justify-content:center"><button class="btn primary big" data-cclose>Zamknij tryb gotowania</button></div>`;
     }
     this.el.innerHTML = `<div class="cook-top"><div class="cook-title"><small>👨‍🍳 Tryb gotowania</small><b>${esc(r.name)}</b></div>

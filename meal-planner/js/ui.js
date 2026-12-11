@@ -9,11 +9,16 @@ const plural = (n, one, few, many) => { n = Math.abs(n); if (n === 1) return one
 
 /* Rozwijane kroki przygotowania przepisu. Które są otwarte, pamiętamy, żeby odświeżenie widoku ich nie zwijało. */
 const OpenSteps = new Set();
+/* Wskazówki 💡 pod krokami (przechowywanie, zamienniki) */
+function tipsHtml(r) {
+  const tips = typeof recipeTips === 'function' ? recipeTips(r) : [];
+  return tips.length ? `<ul class="ri-tips">${tips.map(t => `<li>💡 ${esc(t)}</li>`).join('')}</ul>` : '';
+}
 function stepsBox(r, key, note, portion) {
   const steps = recipeSteps(r);
   if (!steps.length) return '';
   return `<details class="steps-x" data-sx="${esc(key)}"${OpenSteps.has(key) ? ' open' : ''}><summary>👨‍🍳 Jak zrobić · ${steps.length} ${plural(steps.length, 'krok', 'kroki', 'kroków')}</summary>`
-    + `${note ? `<p class="faint steps-note">${esc(note)}</p>` : ''}<ol class="ri-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
+    + `${note ? `<p class="faint steps-note">${esc(note)}</p>` : ''}<ol class="ri-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` + tipsHtml(r)
     + `<button class="btn small diet cook-btn" data-cook="${esc(r.id)}" data-cpor="${portion || 1}">▶ Gotuj krok po kroku</button></details>`;
 }
 
