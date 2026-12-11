@@ -248,3 +248,68 @@ kbd { background: var(--panel3); border: 1px solid var(--line); border-bottom-wi
   .seg-btn { flex: 1 1 140px; }
   .row > .field { flex: 1 1 140px; }
 }
+/* ---------- Tryb gotowania ---------- */
+body.cook-on { overflow: hidden; }
+.steps-x .cook-btn { margin-top: 4px; }
+.cook { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: flex; flex-direction: column; padding: 18px clamp(16px, 4vw, 48px) 14px; overflow: auto; }
+.cook-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cook-title small { display: block; color: var(--diet); font-weight: 600; font-size: 13px; }
+.cook-title b { font-size: clamp(18px, 2.4vw, 24px); line-height: 1.25; }
+.cook-x { border: 0; background: var(--panel2); width: 44px; height: 44px; border-radius: 12px; cursor: pointer; color: var(--muted); font-size: 18px; flex-shrink: 0; }
+.cook-x:hover { color: var(--text); background: var(--panel3); }
+.cook-timers { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cook-tm { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); }
+.cook-tm span { color: var(--muted); font-size: 13px; }
+.cook-tm b { font-size: 22px; font-variant-numeric: tabular-nums; min-width: 64px; }
+.cook-tm.done { border-color: var(--diet); background: color-mix(in srgb, var(--diet) 16%, var(--panel2)); animation: cookpulse 1s ease-in-out infinite alternate; }
+.cook-tm.done b { color: var(--diet); font-size: 17px; }
+@keyframes cookpulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--diet) 0%, transparent); } to { box-shadow: 0 0 0 6px color-mix(in srgb, var(--diet) 30%, transparent); } }
+.cook-body { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 900px; width: 100%; margin: 18px auto; }
+.cook-kicker { color: var(--diet); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; margin-bottom: 10px; }
+.cook-h { font-size: clamp(24px, 3vw, 32px); }
+.cook-step { font-size: clamp(22px, 3.2vw, 34px); line-height: 1.45; margin: 0; }
+.cook-note { color: var(--muted); font-size: 15px; margin-top: 16px; }
+.cook-time { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .8em; padding: 1px 12px; margin: 0 2px; border-radius: 999px; border: 2px solid var(--diet); background: color-mix(in srgb, var(--diet) 14%, transparent); color: var(--text); cursor: pointer; vertical-align: baseline; }
+.cook-time b { color: var(--diet); font-size: .8em; }
+.cook-time:hover { background: color-mix(in srgb, var(--diet) 26%, transparent); }
+.cook-ings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.cook-ing { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); cursor: pointer; font-size: 17px; }
+.cook-ing input { width: 22px; height: 22px; accent-color: var(--diet); flex-shrink: 0; }
+.cook-ing span { flex: 1; }
+.cook-ing b { white-space: nowrap; }
+.cook-ing.got span, .cook-ing.got b { opacity: .45; text-decoration: line-through; }
+.cook-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 900px; width: 100%; margin: 0 auto; }
+.cook-nav .btn { min-width: 150px; justify-content: center; }
+.cook-gap { min-width: 150px; }
+.cook-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.cook-dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 2px solid var(--faint); background: transparent; cursor: pointer; }
+.cook-dots button.past { background: var(--faint); }
+.cook-dots button.on { background: var(--diet); border-color: var(--diet); transform: scale(1.25); }
+.cook-hint { text-align: center; color: var(--faint); font-size: 12.5px; margin: 10px 0 0; }
+.cook-pill { position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 140; display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; border: 2px solid var(--diet); background: var(--panel); color: var(--text); box-shadow: var(--shadow); cursor: pointer; font: inherit; }
+.cook-pill b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.cook-pill small { color: var(--muted); }
+.cook-pill.done { animation: cookpulse 1s ease-in-out infinite alternate; }
+@media (max-width: 700px) {
+  .cook { padding: 12px 14px 10px; }
+  .cook-nav .btn { min-width: 0; flex: 1; padding-left: 10px; padding-right: 10px; }
+  .cook-gap { min-width: 0; flex: 1; }
+  .cook-dots { display: none; }
+  .cook-hint { display: none; }
+}
+
+/* ---------- Lista zakupów na telefon (QR) ---------- */
+.qr-wrap { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 20px; align-items: center; }
+.qr-box { background: #fff; border-radius: 14px; padding: 8px; border: 1px solid var(--line); }
+.qr-box svg { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.qr-how { margin: 0 0 12px; padding-left: 20px; line-height: 1.6; }
+@media (max-width: 700px) { .qr-wrap { grid-template-columns: 1fr; } }
+
+
+/* ---------- Lista z komputera (odebrana przez kod QR) ---------- */
+.phone-list .bar { margin: 2px 0 6px; }
+.pl-cat { margin: 14px 0 6px; font-size: 13px; color: var(--muted); font-weight: 700; }
+button.pl-item { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 11px 6px; cursor: pointer; }
+button.pl-item .grow { display: flex; flex-direction: column; }
+button.pl-item:hover { background: var(--panel2); }
+button.pl-item .tick { pointer-events: none; }

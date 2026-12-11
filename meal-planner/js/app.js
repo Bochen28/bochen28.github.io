@@ -21,13 +21,31 @@ const App = {
       const b = e.target.closest('[data-rinfo]');
       if (b) { e.preventDefault(); recipeInfoModal(b.dataset.rinfo, +b.dataset.rpor || 1); }
     });
-    this.render();
-    if (!Store.state.onboarded) setTimeout(() => this.onboarding(), 150);
+    const incoming = /^#\/lista\/(.+)$/.exec(location.hash);
+    if (incoming) this.receiveList(incoming[1]);
+    else this.render();
+    if (!Store.state.onboarded && !incoming && !/^#\/lista/.test(location.hash)) setTimeout(() => this.onboarding(), 150);
 
     // praca offline i instalacja jako aplikacja (tylko przez https / localhost)
     if ('serviceWorker' in navigator && /^https:|^http:\/\/localhost/.test(location.href)) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
+  },
+
+  /* Lista zakupów z komputera: zapisana w adresie (po „#”), więc nie trafia na serwer */
+  async receiveList(code) {
+    try {
+      const list = await ListaTel.decode(decodeURIComponent(code));
+      if (!list.items.length) throw new Error('pusta lista');
+      Store.state.phoneList = { ...list, receivedAt: new Date().toISOString() };
+      Store.save();
+      UI.toast(`📱 Lista odebrana: ${list.items.length} ${plural(list.items.length, 'produkt', 'produkty', 'produktów')}. Zostaje w telefonie – działa też bez internetu.`);
+    } catch (e) {
+      console.error(e);
+      UI.toast('Nie udało się odczytać listy z kodu. Spróbuj zeskanować go jeszcze raz.', 'error');
+    }
+    history.replaceState(null, '', location.pathname + location.search + '#/lista');
+    this.render();
   },
 
   applyTheme() {
@@ -38,7 +56,13 @@ const App = {
   },
 
   render(keepScroll) {
-    const h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    let h = (location.hash || '').replace(/^#\/?/, '').split('/')[0];
+    if (h === 'lista') {
+      // nowa lista w adresie (np. drugi skan, gdy planer jest już otwarty)
+      const m = /^#\/lista\/(.+)$/.exec(location.hash);
+      if (m) { this.receiveList(m[1]); return; }
+      h = 'zakupy';
+    }
     const tab = TABS.some(x => x[0] === h) ? h : 'plan';
     this.tab = tab;
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.r === tab));

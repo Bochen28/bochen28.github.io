@@ -88,7 +88,7 @@ const Planer = {
             <button class="btn small ghost icon" data-prep-choose="${bi}|${pm.slot}" title="Wybierz z listy">☰</button></div></div>
           <button class="linkbtn m-title" data-rinfo="${r.id}" data-rpor="${por2}">${esc(r.name)}</button>
           <div class="row" style="gap:8px;margin:4px 0 6px"><span class="badge ok">Ugotuj ${porcjeTxt(por2)}</span><span class="faint" style="font-size:12.5px">${fmt(r.kcal * por / n)} kcal · ${fmt(r.p * por / n)} g białka na dzień</span></div>
-          <div class="m-desc prep-ings">${ings}</div>${stepsBox(r, `b${bi}|${pm.slot}|${r.id}`, 'Kroki opisują 1 porcję – ilości na cały zapas masz wyżej.')}</div></div>`;
+          <div class="m-desc prep-ings">${ings}</div>${stepsBox(r, `b${bi}|${pm.slot}|${r.id}`, 'Kroki opisują 1 porcję – ilości na cały zapas masz wyżej.', por2)}</div></div>`;
       }).join('');
       const when = b.dates[0] <= today ? 'dziś' : D.nice(b.dates[0]);
       const tips = [n > 4 ? '🧊 W lodówce danie wytrzyma do 4 dni – porcje na kolejne dni zamroź od razu po ostygnięciu i przełóż do lodówki dzień wcześniej.' : '🧊 Przechowuj w zamkniętych pojemnikach w lodówce (do 4 dni). Szybko wystudź przed schowaniem.'];
@@ -113,7 +113,7 @@ const Planer = {
         <div class="seg small"><button class="seg-btn ${this._shopAll ? '' : 'on'}" data-shopall="0">Do kupienia</button><button class="seg-btn ${this._shopAll ? 'on' : ''}" data-shopall="1">Wszystko</button></div></div>
       <div class="list scroll">${list.map(x => `<div class="li"><span class="ico">${x.buy ? '🛒' : '✅'}</span><div class="grow"><span>${esc(Ingredients.name(x.id))}</span>
         <small>${x.buy ? `${x.have ? 'dokup' : 'kup'} ${x.buy.qty ? esc(Ingredients.fmtQty(x.buy.qty, x.buy.unit)) : 'wg przepisu'}${x.have && x.qty ? ' · łącznie potrzeba ' + esc(q(x)) : ''}` : 'masz · potrzeba ' + esc(q(x))}</small></div></div>`).join('') || '<p class="muted">Niczego nie brakuje – kliknij „Wszystko”, żeby zobaczyć pełną listę.</p>'}</div>
-      <div class="row mt">${buy.length ? '<button class="btn diet" data-sfromplan>+ Dodaj braki do listy zakupów</button>' : ''}<button class="btn small ghost" data-sallplan>+ Dodaj całą listę</button><a class="btn small ghost" href="#/zakupy">Lista zakupów →</a></div></div>`;
+      <div class="row mt">${buy.length ? '<button class="btn diet" data-sfromplan>+ Dodaj braki do listy zakupów</button>' : ''}<button class="btn small ghost" data-sallplan>+ Dodaj całą listę</button>${list.length ? '<button class="btn small" data-pphone>📱 Na telefon</button>' : ''}<a class="btn small ghost" href="#/zakupy">Lista zakupów →</a></div></div>`;
   },
 
   planDayCard(d) {
@@ -142,7 +142,7 @@ const Planer = {
         <button class="linkbtn m-title" data-rinfo="${r.id}" data-rpor="${por}">${esc(r.name)}</button>
         <div class="m-desc">${esc(r.desc)}</div>
         <div class="m-mac mac"><span><b>${fmt(r.kcal * por)}</b> kcal</span><span>B <b>${fmt(r.p * por)}</b> g</span><span>W <b>${fmt(r.c * por)}</b> g</span><span>T <b>${fmt(r.f * por)}</b> g</span></div>
-        ${stepsBox(r, `d${d.date}|${m.slot}|${r.id}`, por !== 1 ? `Kroki opisują 1 porcję – tego dnia porcje × ${String(por).replace('.', ',')}.` : '')}
+        ${stepsBox(r, `d${d.date}|${m.slot}|${r.id}`, por !== 1 ? `Kroki opisują 1 porcję – tego dnia porcje × ${String(por).replace('.', ',')}.` : '', por)}
         ${miss.length ? `<div class="chips mt">${miss.map(x => `<span class="chip miss" style="cursor:default;font-size:12px;padding:3px 9px">${x.short ? 'za mało: ' : 'kup: '}${esc(Ingredients.name(x.ownedId || x.id))}</span>`).join('')}</div>` : ''}
         ${d.date === D.today() ? `<label class="check mt" style="font-size:13.5px" title="Składniki tego posiłku znikną z Twojej kuchni"><input type="checkbox" data-eat="${m.slot}" ${eaten ? 'checked' : ''}> Zjedzone</label>` : ''}
       </div></div>`;
@@ -241,10 +241,27 @@ const Planer = {
   },
 
   /* ---------- Zakupy ---------- */
+  /* Lista odebrana z komputera przez kod QR – do odhaczania w sklepie */
+  phoneList() {
+    const L = Store.state.phoneList;
+    if (!L || !L.items || !L.items.length) return '';
+    const done = L.items.filter(i => i.done).length;
+    const groups = new Map();
+    L.items.forEach((it, i) => { const c = it.cat >= 0 && ING_CATS[it.cat] ? it.cat : -1; if (!groups.has(c)) groups.set(c, []); groups.get(c).push([it, i]); });
+    const order = [...groups.keys()].sort((a, b) => (a < 0 ? 99 : a) - (b < 0 ? 99 : b));
+    return `<div class="card diet mb phone-list"><div class="card-head"><div><h2>📱 ${esc(L.title)}</h2>
+        <span class="muted">z komputera${L.date ? ' · ' + esc(D.short(L.date)) : ''} · w koszyku ${done} z ${L.items.length}</span></div>
+        <button class="btn small ghost" data-pldel>Usuń listę</button></div>
+      ${UI.bar(done, L.items.length, 'diet')}
+      ${order.map(c => `<h4 class="pl-cat">${c < 0 ? '🛒 Inne' : ING_CATS[c][1] + ' ' + esc(ING_CATS[c][2])}</h4><div class="list">${groups.get(c).map(([it, i]) => `<button class="li pl-item" data-pltog="${i}" aria-pressed="${it.done}"><span class="tick ${it.done ? 'on' : ''}"></span><span class="grow"><span class="${it.done ? 'done-txt' : ''}">${esc(it.name)}</span>${it.qty ? `<small>${esc(it.qty)}</small>` : ''}</span></button>`).join('')}</div>`).join('')}
+      ${done === L.items.length ? '<p style="margin:12px 0 0">🎉 Wszystko w koszyku!</p>' : ''}</div>`;
+  },
+
   shopping() {
     const st = Store.state;
     const fromPlan = Food.shoppingFromPlan();
-    return `<div class="grid g2"><div class="card diet"><div class="card-head"><h2>🛒 Lista zakupów</h2><button class="btn small ghost" data-sclear>Usuń kupione</button></div>
+    const open = st.shopping.filter(s => !s.done);
+    return `${this.phoneList()}<div class="grid g2"><div class="card diet"><div class="card-head"><h2>🛒 Lista zakupów</h2><div class="row nowrap">${open.length ? '<button class="btn small" data-sphone>📱 Na telefon</button>' : ''}<button class="btn small ghost" data-sclear>Usuń kupione</button></div></div>
       <div class="row nowrap mb"><input type="text" id="sNew" placeholder="Dodaj produkt, np. banany 6"><button class="btn diet" data-sadd>Dodaj</button></div>
       <div class="list">${st.shopping.map(s => `<div class="li"><button class="tick ${s.done ? 'on' : ''}" data-stog="${s.id}" aria-label="Kupione"></button><div class="grow"><span class="${s.done ? 'done-txt' : ''}">${esc(s.name)}</span>${s.qty ? `<small>${esc(Ingredients.fmtQty(s.qty, s.unit))}</small>` : ''}</div><button class="btn small ghost icon" data-sdel="${s.id}" aria-label="Usuń">✕</button></div>`).join('') || '<p class="muted">Lista jest pusta.</p>'}</div>
       ${st.shopping.some(s => s.done) ? `<div class="row mt"><button class="btn primary" data-sbought>✓ Kupione → dodaj do kuchni</button></div>` : ''}</div>
@@ -399,6 +416,22 @@ const Planer = {
         st.shopping = st.shopping.filter(x => x.id !== ds.sdel); Store.saveSoon(); refresh();
       } else if (ds.sclear != null) {
         st.shopping = st.shopping.filter(x => !x.done); Store.save(); refresh();
+      } else if (ds.pltog != null) {
+        const it = st.phoneList && st.phoneList.items[+ds.pltog];
+        if (it) { it.done = !it.done; Store.saveSoon(); refresh(); }
+      } else if (ds.pldel != null) {
+        if (await UI.confirm('Usunąć listę odebraną z komputera?', 'Usuń')) { delete st.phoneList; Store.save(); refresh(); }
+      } else if (ds.sphone != null) {
+        const items = st.shopping.filter(s => !s.done).map(s => ({ name: s.name, qty: s.qty ? Ingredients.fmtQty(s.qty, s.unit) : '', cat: catIndex(s.ingId) }));
+        items.sort((a, b) => (a.cat < 0 ? 99 : a.cat) - (b.cat < 0 ? 99 : b.cat));
+        ListaTel.modal(items, 'Lista zakupów');
+      } else if (ds.pphone != null) {
+        const tot = Food.planTotals();
+        const list = this._shopAll ? tot : tot.filter(x => x.buy);
+        const days = st.mealPlan ? st.mealPlan.days.filter(d => d.date >= D.today()).length : 0;
+        const items = list.map(x => { const q = x.buy || x; return { name: Ingredients.name(x.id), qty: q.qty ? Ingredients.fmtQty(q.qty, q.unit) : '', cat: catIndex(x.id) }; });
+        items.sort((a, b) => (a.cat < 0 ? 99 : a.cat) - (b.cat < 0 ? 99 : b.cat));
+        ListaTel.modal(items, `Zakupy na ${days} ${days === 1 ? 'dzień' : 'dni'}`);
       } else if (ds.sbought != null) {
         let n = 0;
         for (const s of st.shopping.filter(x => x.done)) {
@@ -543,7 +576,7 @@ function recipeInfoModal(id, portion) {
       <div class="grid g2 mt" style="align-items:start">
         <div><h4 style="margin:0 0 6px">🧺 Składniki</h4><div class="list">${r.ings.map(ingRow).join('') || `<p class="muted">${esc(r.desc)}</p>`}</div>
           ${lacking.length ? `<button class="btn small mt" data-rishop>🛒 Dodaj brakujące do zakupów (${lacking.length})</button>` : ''}</div>
-        <div><h4 style="margin:0 0 6px">👨‍🍳 Jak zrobić</h4>
+        <div><div class="row between" style="margin:0 0 6px"><h4 style="margin:0">👨‍🍳 Jak zrobić</h4>${steps.length ? `<button class="btn small diet" data-cook="${esc(r.id)}" data-cpor="${k}">▶ Gotuj krok po kroku</button>` : ''}</div>
           ${steps.length ? `<ol class="ri-steps">${steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : `<p class="muted" style="font-size:14px">${esc(r.desc)}</p>`}</div>
       </div>
       <div class="row end mt"><button class="btn ghost" data-close>Zamknij</button><button class="btn diet" data-riplan>📅 Do planu dziś</button></div>`;

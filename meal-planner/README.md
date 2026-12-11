@@ -11,6 +11,11 @@ days) and builds the shopping list for the whole plan.
   with calories and macros given by the plan they come from
 - about 330 recognised products; you can add your own products and recipes
 - daily targets calculated from height, weight, age, activity and goal, or typed in by hand
+- cooking mode ("Gotuj krok po kroku"): one large step at a time, timers you can tap in the step text (several can
+  run at once), an ingredient checklist scaled to your portions, and the screen stays on (`js/gotowanie.js`)
+- shopping list on your phone ("Na telefon"): shows a QR code that holds the whole list in the link after `#`,
+  so it never reaches a server. The phone opens the planner on the shopping tab with the list grouped by
+  category, ready to tick off (`js/qr.js`, `js/lista-telefon.js`)
 - favourites, "I don't like it", swapping a single meal, marking a meal as eaten (takes its ingredients out of the kitchen)
 - works offline after the first visit and can be installed as an app (`sw.js`, `manifest.webmanifest`)
 

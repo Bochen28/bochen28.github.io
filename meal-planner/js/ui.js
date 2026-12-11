@@ -9,11 +9,12 @@ const plural = (n, one, few, many) => { n = Math.abs(n); if (n === 1) return one
 
 /* Rozwijane kroki przygotowania przepisu. Które są otwarte, pamiętamy, żeby odświeżenie widoku ich nie zwijało. */
 const OpenSteps = new Set();
-function stepsBox(r, key, note) {
+function stepsBox(r, key, note, portion) {
   const steps = recipeSteps(r);
   if (!steps.length) return '';
   return `<details class="steps-x" data-sx="${esc(key)}"${OpenSteps.has(key) ? ' open' : ''}><summary>👨‍🍳 Jak zrobić · ${steps.length} ${plural(steps.length, 'krok', 'kroki', 'kroków')}</summary>`
-    + `${note ? `<p class="faint steps-note">${esc(note)}</p>` : ''}<ol class="ri-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
+    + `${note ? `<p class="faint steps-note">${esc(note)}</p>` : ''}<ol class="ri-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
+    + `<button class="btn small diet cook-btn" data-cook="${esc(r.id)}" data-cpor="${portion || 1}">▶ Gotuj krok po kroku</button></details>`;
 }
 
 const UI = {
