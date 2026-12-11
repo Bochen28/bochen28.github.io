@@ -11,6 +11,11 @@ const App = {
 
     document.getElementById('nav').innerHTML = TABS.map(([id, icon, name]) => `<a href="#/${id}" data-r="${id}"><span>${icon}</span>${name}</a>`).join('');
     window.addEventListener('hashchange', () => this.render());
+    // rozwijane kroki przepisu – zapamiętaj, które są otwarte
+    document.addEventListener('toggle', e => {
+      const d = e.target;
+      if (d.matches && d.matches('details[data-sx]')) { if (d.open) OpenSteps.add(d.dataset.sx); else OpenSteps.delete(d.dataset.sx); }
+    }, true);
     // szczegóły przepisu – kliknięcie nazwy posiłku w dowolnym miejscu
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-rinfo]');
@@ -70,7 +75,7 @@ const App = {
       const dots = `<div class="steps-dots">${[0, 1].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>`;
       if (step === 0) {
         box.innerHTML = `${dots}<h2>👋 Planer posiłków</h2>
-          <p class="muted">Wpisujesz, co masz w kuchni, a planer układa posiłki na 1–7 dni pod Twoje kalorie i białko – z ${appRecipes().length} przepisów, także w trybie gotowania na zapas, z gotową listą zakupów. Najpierw policzmy Twój dzienny cel.</p>
+          <p class="muted">Wpisujesz, co masz w kuchni, a planer układa posiłki na 1–7 dni pod Twoje kalorie i białko – z ${fmt(builtInRecipeCount())} przepisów, także w trybie gotowania na zapas, z gotową listą zakupów. Najpierw policzmy Twój dzienny cel.</p>
           <div class="grid g4" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px">
             <label class="field"><span>Wzrost (cm)</span><input type="number" inputmode="numeric" id="obH" value="${p.height}"></label>
             <label class="field"><span>Waga (kg)</span><input type="number" step="0.1" inputmode="decimal" id="obW" value="${p.weight}"></label>

@@ -17,9 +17,10 @@ const Food = {
     const key = st.customRecipes.length + '|' + (st.customRecipes[st.customRecipes.length - 1] || {}).id + '|' + st.customIngredients.length;
     if (this._cache && this._cacheKey === key) return this._cache;
     Ingredients.build(st.customIngredients);
-    const all = [...appRecipes(), ...st.customRecipes];
+    const all = [...planRecipes(), ...appRecipes(), ...st.customRecipes];
     this._cache = all.map(r => {
       const x = { ...r, ings: Ingredients.parse(r.desc), base: baseName(r.name) };
+      if (!x.steps && typeof KROKI_PLANU !== 'undefined' && KROKI_PLANU[r.id]) x.steps = KROKI_PLANU[r.id];
       if (!r.kcal) {
         const m = Ingredients.macros(x.ings);
         Object.assign(x, { kcal: m.kcal, p: m.p, c: m.c, f: m.f, autoMacro: true });
@@ -344,7 +345,24 @@ function appRecipes() {
   return _appRecipes;
 }
 
+/* Szybkie posiłki z planu „Hantle i dieta” – z kaloriami i makro podanymi w planie */
+let _planRecipes = null;
+function planRecipes() {
+  if (_planRecipes) return _planRecipes;
+  _planRecipes = (typeof PRZEPISY_PLANU === 'undefined' ? [] : PRZEPISY_PLANU).map(([id, cat, name, time, desc, kcal, p, c, f]) => ({ id, cat, name, time, desc, kcal, p, c, f, src: 'plan' }));
+  return _planRecipes;
+}
+
+/* Liczba wbudowanych przepisów (bez własnych) */
+function builtInRecipeCount() { return planRecipes().length + appRecipes().length; }
+
 /* "1 h 15 min" -> 75 */
+/* Sposób przygotowania jako lista kroków (jedno zdanie = jeden krok) */
+function recipeSteps(r) {
+  const s = r && r.steps ? String(r.steps).trim() : '';
+  return s ? s.split(/(?<=[.!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/).filter(Boolean) : [];
+}
+
 function parseMinutes(t) {
   const s = plain(t || '');
   const h = s.match(/(\d+)\s*h/);

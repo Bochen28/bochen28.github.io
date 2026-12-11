@@ -19,8 +19,8 @@ const ING_CATS = [
 // Kolejność ma znaczenie: bardziej szczegółowe wzorce są wyżej. "~" = dowolna końcówka słowa.
 const ING_RAW = [
   /* --- Produkty, których wzorce muszą być sprawdzone przed ogólniejszymi --- */
-  ['bulka_hamburger', 'Bułki do burgerów', 'zboza', 'szt', 75, 'bul(?:k|ek)~ (?:do )?(?:ham)?burger~'],
-  ['bulka_tarta', 'Bułka tarta', 'zboza', 'g', 500, 'bul(?:k|ek)~ tart~'],
+  ['bulka_hamburger', 'Bułki do burgerów', 'zboza', 'szt', 75, '\\bbul(?:k|ek)~ (?:do )?(?:ham)?burger~'],
+  ['bulka_tarta', 'Bułka tarta', 'zboza', 'g', 500, '\\bbul(?:k|ek)~ tart~'],
   ['brioszka', 'Brioszki / bułki maślane', 'zboza', 'szt', 60, 'brios~|brioch~|bul(?:k|ek)~ maslan~'],
   ['maslo_migdal', 'Masło migdałowe / z nerkowców', 'orzechy', 'g', 15, 'masl~ (?:migdalow~|nerkowcow~|z nerkowcow|z migdalow)'],
   ['orzechy_braz', 'Orzechy brazylijskie', 'orzechy', 'g', 100, 'orzech~ brazylijsk~'],
@@ -139,7 +139,7 @@ const ING_RAW = [
   ['pieczywo_chrupkie', 'Pieczywo chrupkie', 'zboza', 'szt', 10, 'pieczyw~ chrupk~'],
   ['bajgle', 'Bajgle', 'zboza', 'szt', 85, 'bajgl~|bajgiel|bagel~'],
   ['croissant', 'Croissanty / rogaliki', 'zboza', 'szt', 60, 'croissant~|rogal~'],  ['chleb', 'Chleb (kromki)', 'zboza', 'szt', 35, 'chleb~(?: razow~| zytni~| pelnoziarnist~)?(?: na zakwasie)?'],
-  ['bulki', 'Bułki (grahamki / kajzerki)', 'zboza', 'szt', 70, 'bul(?:k|ek|ec)~(?: grahamk~)?|grahamk~|kajzer~'],
+  ['bulki', 'Bułki (grahamki / kajzerki)', 'zboza', 'szt', 70, '\\bbul(?:k|ek|ec)~(?: grahamk~)?|grahamk~|kajzer~'],
   ['chalka', 'Chałka', 'zboza', 'szt', 40, 'chalk~'],
   ['bagietka', 'Bagietka', 'zboza', 'g', 250, 'bagiet~'],
   ['spod_pizza', 'Spód do pizzy', 'zboza', 'szt', 260, 'spod~ (?:do |od )?pizz~'],
@@ -203,7 +203,7 @@ const ING_RAW = [
   ['ziola', 'Zioła i przyprawy', 'przyprawy', 'g', 10, 'ziol~|przypraw~|\\bsol\\b|pieprz~|kurkum~|kumin~|\\bkmin~|oregano|tymian~|rozmaryn~|majeran~|lisc~ laurow~|ziel~ angielsk~|garam masala|chili w proszku|platk~ chili|galk~ muszkatolow~', true],
   ['natka', 'Świeże zioła (natka, koperek, bazylia)', 'przyprawy', 'g', 20, 'natk~(?: pietruszki)?|pietrusz~|koper(?:ek|ku|kiem)\\b|bazyli~|kolendr~|szalwi~|\\bmiet[aey]\\b|lubczyk~|estragon~', true],
   ['sos_bbq', 'Sos BBQ / teriyaki / słodko-kwaśny', 'przyprawy', 'g', 300, 'sos~ (?:bbq|barbecue|teriyaki|slodko-kwasn~)', true],
-  ['sos_ostry', 'Sos ostry / sriracha', 'przyprawy', 'g', 200, 'sriracha|tabasco|sos~ ostr~|sos~ chili', true],
+  ['sos_ostry', 'Sos ostry / sriracha', 'przyprawy', 'g', 200, 'sriracha|tabasco|sos~ ostr(?!yg)~|sos~ chili', true],
   ['ocet', 'Ocet (jabłkowy / balsamiczny)', 'przyprawy', 'ml', 500, 'oc(?:et|tu|tem)\\b(?: balsamiczn~| jablkow~| winn~)?', true],
   ['bulion', 'Bulion / kostka rosołowa', 'przyprawy', 'ml', 500, 'bulion~|kostk~ rosolow~', true],  ['sos_sojowy', 'Sos sojowy', 'przyprawy', 'ml', 150, 'sos~ sojow~', true],
   ['musztarda', 'Musztarda', 'przyprawy', 'g', 180, 'musztard~', true],
@@ -212,7 +212,7 @@ const ING_RAW = [
   ['cynamon', 'Cynamon', 'przyprawy', 'g', 5, 'cynamon~', true],
   ['cytryna', 'Cytryna / limonka', 'przyprawy', 'szt', 100, '(?:sok~ z )?(?:cytryn~|limon~)', true],
   ['kawa', 'Kawa', 'przyprawy', 'g', 10, '\\bkaw[aeyą]\\b', true],
-  ['daktyle', 'Daktyle / suszone owoce', 'owoce', 'g', 8, 'daktyl~|zurawin~|suszon~ (?:sliwk~|morel~|fig~|mang~|owoc~)|(?:sliwk~|morel~|fig~) suszon~'],
+  ['daktyle', 'Daktyle / suszone owoce', 'owoce', 'g', 8, 'daktyl~|zurawin~|suszon~ (?:sliwk~|sliwek|morel~|fig~|mang~|owoc~)|(?:sliwk~|sliwek|morel~|fig~) suszon~'],
   ['mango', 'Mango', 'owoce', 'szt', 300, 'mango'],
   ['ananas', 'Ananas', 'owoce', 'g', 500, 'ananas~'],
   ['arbuz', 'Arbuz / melon', 'owoce', 'g', 1000, 'arbuz~|melon~'],

@@ -88,7 +88,7 @@ const Planer = {
             <button class="btn small ghost icon" data-prep-choose="${bi}|${pm.slot}" title="Wybierz z listy">☰</button></div></div>
           <button class="linkbtn m-title" data-rinfo="${r.id}" data-rpor="${por2}">${esc(r.name)}</button>
           <div class="row" style="gap:8px;margin:4px 0 6px"><span class="badge ok">Ugotuj ${porcjeTxt(por2)}</span><span class="faint" style="font-size:12.5px">${fmt(r.kcal * por / n)} kcal · ${fmt(r.p * por / n)} g białka na dzień</span></div>
-          <div class="m-desc prep-ings">${ings}</div></div></div>`;
+          <div class="m-desc prep-ings">${ings}</div>${stepsBox(r, `b${bi}|${pm.slot}|${r.id}`, 'Kroki opisują 1 porcję – ilości na cały zapas masz wyżej.')}</div></div>`;
       }).join('');
       const when = b.dates[0] <= today ? 'dziś' : D.nice(b.dates[0]);
       const tips = [n > 4 ? '🧊 W lodówce danie wytrzyma do 4 dni – porcje na kolejne dni zamroź od razu po ostygnięciu i przełóż do lodówki dzień wcześniej.' : '🧊 Przechowuj w zamkniętych pojemnikach w lodówce (do 4 dni). Szybko wystudź przed schowaniem.'];
@@ -142,6 +142,7 @@ const Planer = {
         <button class="linkbtn m-title" data-rinfo="${r.id}" data-rpor="${por}">${esc(r.name)}</button>
         <div class="m-desc">${esc(r.desc)}</div>
         <div class="m-mac mac"><span><b>${fmt(r.kcal * por)}</b> kcal</span><span>B <b>${fmt(r.p * por)}</b> g</span><span>W <b>${fmt(r.c * por)}</b> g</span><span>T <b>${fmt(r.f * por)}</b> g</span></div>
+        ${stepsBox(r, `d${d.date}|${m.slot}|${r.id}`, por !== 1 ? `Kroki opisują 1 porcję – tego dnia porcje × ${String(por).replace('.', ',')}.` : '')}
         ${miss.length ? `<div class="chips mt">${miss.map(x => `<span class="chip miss" style="cursor:default;font-size:12px;padding:3px 9px">${x.short ? 'za mało: ' : 'kup: '}${esc(Ingredients.name(x.ownedId || x.id))}</span>`).join('')}</div>` : ''}
         ${d.date === D.today() ? `<label class="check mt" style="font-size:13.5px" title="Składniki tego posiłku znikną z Twojej kuchni"><input type="checkbox" data-eat="${m.slot}" ${eaten ? 'checked' : ''}> Zjedzone</label>` : ''}
       </div></div>`;
@@ -202,6 +203,7 @@ const Planer = {
     else if (f.mode === 'almost') list = list.filter(x => x.s.lacking <= 1);
     else if (f.mode === 'fav') list = list.filter(x => Food.isFav(x.r.id));
     else if (f.mode === 'mine') list = list.filter(x => x.r.src === 'user');
+    else if (f.mode === 'plan') list = list.filter(x => x.r.src === 'plan');
     else if (f.mode === 'hidden') list = list.filter(x => st.hiddenRecipes[x.r.id]);
     for (const t of Object.keys(f.tags)) list = list.filter(x => x.r.tags.includes(t));
     if (f.q) { const q = plain(f.q); list = list.filter(x => plain(x.r.name + ' ' + x.r.desc).includes(q)); }
@@ -219,7 +221,7 @@ const Planer = {
     const opt = (v, n, cur) => `<option value="${v}" ${cur === v ? 'selected' : ''}>${n}</option>`;
     return `<div class="card mb"><div class="row between"><div class="row">
         <div class="search"><input type="search" id="rQ" value="${esc(f.q)}" placeholder="Szukaj (np. owsianka, kurczak)…"></div>
-        <select id="rMode" title="Które przepisy" style="width:auto">${opt('all', 'Wszystkie', f.mode)}${opt('can', 'Mogę zrobić teraz', f.mode)}${opt('almost', 'Brakuje max 1 składnika', f.mode)}${opt('fav', '⭐ Ulubione', f.mode)}${opt('mine', '✍️ Moje własne', f.mode)}${opt('hidden', '🙈 Oznaczone „Nie lubię”', f.mode)}</select>
+        <select id="rMode" title="Które przepisy" style="width:auto">${opt('all', 'Wszystkie', f.mode)}${opt('can', 'Mogę zrobić teraz', f.mode)}${opt('almost', 'Brakuje max 1 składnika', f.mode)}${opt('fav', '⭐ Ulubione', f.mode)}${opt('plan', '⚡ Szybkie posiłki z planu', f.mode)}${opt('mine', '✍️ Moje własne', f.mode)}${opt('hidden', '🙈 Oznaczone „Nie lubię”', f.mode)}</select>
         <select id="rSort" title="Kolejność" style="width:auto">${opt('match', 'Najpierw te, które mogę zrobić', f.sort)}${opt('protein', 'Najwięcej białka na kcal', f.sort)}${opt('time', 'Najszybsze', f.sort)}${opt('kcalLow', 'Najmniej kalorii', f.sort)}${opt('kcalHigh', 'Najwięcej kalorii', f.sort)}</select></div>
         <button class="btn diet" data-rnew>+ Własny przepis</button></div>
         <div class="chips mt">${[['all', 'Wszystkie'], ...SLOTS.map(s => [s.id, s.icon + ' ' + s.name])].map(([id, n]) => `<span class="chip ${f.cat === id ? 'on' : ''}" data-rcat="${id}">${n}</span>`).join('')}
@@ -232,6 +234,7 @@ const Planer = {
         <div class="r-desc">${esc(r.desc)}</div>
         <div class="chips">${r.ings.map(it => { const have = s.have.find(h => h.id === it.id); const miss = s.missing.find(h => h.id === it.id) || s.short.find(h => h.id === it.id); return `<span class="chip ${have ? 'have' : miss ? 'miss' : 'opt'}" style="cursor:default;font-size:12px;padding:3px 9px">${esc(Ingredients.name(it.id))}${it.alt.length ? ' / ' + it.alt.map(a => esc(Ingredients.name(a))).join(' / ') : ''}</span>`; }).join('')}</div>
         <div class="mac m-mac" style="font-size:12.5px;color:var(--muted)"><span><b>${r.autoMacro ? '≈' : ''}${fmt(r.kcal)}</b> kcal</span><span>B <b>${fmt(r.p)}</b></span><span>W <b>${fmt(r.c)}</b></span><span>T <b>${fmt(r.f)}</b></span>${r.time ? `<span>⏱ ${esc(r.time)}</span>` : ''}</div>
+        ${stepsBox(r, 'r|' + r.id)}
         <div class="row"><button class="btn small" data-rplan="${r.id}">📅 Do planu dziś</button>${r.src === 'user' ? `<button class="btn small ghost" data-rdel="${r.id}">Usuń</button>` : `<button class="btn small ghost" data-rhide="${r.id}" title="Nie proponuj tego w planie">${st.hiddenRecipes[r.id] ? 'Przywróć' : 'Nie lubię'}</button>`}</div>
       </div>`).join('') || '<p class="muted">Brak przepisów dla tych filtrów.</p>'}</div>
       ${total > f.limit ? `<div class="row mt" style="justify-content:center"><button class="btn" data-rmore>Pokaż więcej</button></div>` : ''}`;
@@ -286,7 +289,7 @@ const Planer = {
         <p class="muted" style="font-size:13.5px"><b>iPhone:</b> otwórz w Safari, stuknij Udostępnij ⬆︎, potem <b>Do ekranu początkowego</b>.<br>
         <b>Android:</b> otwórz w Chrome, stuknij ⋮, potem <b>Zainstaluj aplikację</b>.<br>
         <b>Komputer:</b> w Chrome lub Edge kliknij ikonę instalacji na pasku adresu.</p>
-        <p class="faint" style="font-size:12.5px;margin:0">Po pierwszym otwarciu planer działa też bez internetu. ${appRecipes().length} przepisów i ${Ingredients.all().length} rozpoznawanych produktów.</p></div>
+        <p class="faint" style="font-size:12.5px;margin:0">Po pierwszym otwarciu planer działa też bez internetu. ${fmt(builtInRecipeCount())} przepisów i ${Ingredients.all().length} rozpoznawanych produktów.</p></div>
     </div>`;
   },
 
@@ -512,10 +515,10 @@ function recipeInfoModal(id, portion) {
   const r = Food.get(id);
   if (!r) return;
   let k = portion || 1;
-  const src = r.src === 'user' ? '✍️ Twój przepis' : '';
+  const src = r.src === 'user' ? '✍️ Twój przepis' : r.src === 'plan' ? '⚡ Szybki posiłek z planu – kalorie i makro z planu' : '';
   const m = UI.modal('<div id="riBody"></div>', { wide: true, noFocus: true });
   const body = m.el.querySelector('#riBody');
-  const steps = r.steps ? String(r.steps).split(/(?<=[.!])\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])/).filter(Boolean) : [];
+  const steps = recipeSteps(r);
   const draw = () => {
     const s = Food.status(r, null, k);
     const lacking = [...s.missing, ...s.short];

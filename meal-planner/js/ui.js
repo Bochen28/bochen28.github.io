@@ -7,6 +7,15 @@ const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /* Odmiana: plural(5, 'przepis', 'przepisy', 'przepisów') -> 'przepisów' */
 const plural = (n, one, few, many) => { n = Math.abs(n); if (n === 1) return one; const d = n % 10, t = n % 100; return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many; };
 
+/* Rozwijane kroki przygotowania przepisu. Które są otwarte, pamiętamy, żeby odświeżenie widoku ich nie zwijało. */
+const OpenSteps = new Set();
+function stepsBox(r, key, note) {
+  const steps = recipeSteps(r);
+  if (!steps.length) return '';
+  return `<details class="steps-x" data-sx="${esc(key)}"${OpenSteps.has(key) ? ' open' : ''}><summary>👨‍🍳 Jak zrobić · ${steps.length} ${plural(steps.length, 'krok', 'kroki', 'kroków')}</summary>`
+    + `${note ? `<p class="faint steps-note">${esc(note)}</p>` : ''}<ol class="ri-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details>`;
+}
+
 const UI = {
   toast(msg, type) {
     const box = document.getElementById('toasts');
